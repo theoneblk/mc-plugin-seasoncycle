@@ -1,0 +1,19 @@
+name: SeasonCycle
+version: "${version}"
+main: dev.example.seasoncycle.SeasonCyclePlugin
+api-version: "${apiVersion}"
+description: Seasons that change weather, landscape, farming and wildlife.
+author: Blake Randall
+depend: [WorldCore]
+commands:
+  seasoncycle:
+    description: Inspect the seasonal calendar and reload its configuration.
+    usage: /<command> [status|climate|crops|setseason|reload]
+    aliases: [season]
+permissions:
+  seasoncycle.status:
+    description: View the season, climate and crop conditions.
+    default: true
+  seasoncycle.admin:
+    description: Change the season and reload the configuration.
+    default: op
