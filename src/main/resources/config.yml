@@ -1,0 +1,279 @@
+# SeasonCycle configuration.
+#
+# Everything here can be applied with /seasoncycle reload.
+
+config-version: 2
+
+# Worlds SeasonCycle never tracks or affects. The Nether and the End never are.
+ignored-worlds: []
+
+# How many ticks make up one in-game "day" for calendar purposes.
+# 24000 ticks is one vanilla day/night cycle. Time skipped by sleeping counts.
+ticks-per-day: 24000
+
+display:
+  # Show the season and day in the shared WorldCore sidebar in tracked worlds.
+  sidebar: true
+
+announce:
+  # Each channel is independently disableable. These are the defaults for
+  # any world without an entry under announce.worlds below.
+  chat: true
+  title: true
+  sound: true
+
+  # Per-world overrides, keyed by world name. Any channel omitted from a
+  # listed world's entry uses the default above, not a fixed fallback.
+  worlds: {}
+
+calendar:
+  # Season lengths (in in-game days) used by any world without an entry below.
+  default:
+    spring-days: 6
+    summer-days: 6
+    autumn-days: 6
+    winter-days: 6
+
+  # Per-world overrides, keyed by world name. Any season length omitted from
+  # a listed world's entry defaults to 6 days, independent of the default
+  # section above.
+  worlds: {}
+
+climate:
+  # Days over which the temperature moves from the previous season's to the new
+  # one's, so cold biomes freeze first and thaw last. 0 switches at once. Always
+  # complete by a season's last day.
+  transition-days: 2
+
+  # Per-season adjustment to each biome's own temperature. For reference: snowy
+  # plains 0.0, taiga 0.25, river and ocean 0.5, forest 0.7, plains 0.8, jungle
+  # 0.95, desert 2.0; high ground is colder. The winter value brings plains to
+  # 0.1, just cold enough for snow. precipitation-modifier changes how much it
+  # rains; see the weather section below for exactly how.
+  seasons:
+    spring:
+      temperature-delta: 0.0
+      precipitation-modifier: 1.3
+    summer:
+      temperature-delta: 0.2
+      precipitation-modifier: 0.5
+    autumn:
+      temperature-delta: -0.1
+      precipitation-modifier: 1.5
+    winter:
+      temperature-delta: -0.7
+      precipitation-modifier: 2.5
+
+weather:
+  # Scales each world's natural weather cycle by the current season's
+  # precipitation-modifier, multiplied by any active weather event's
+  # precipitation-multiplier. At 2.5, storms last 2.5 times as long and the dry
+  # spells between them are 2.5 times shorter; at 0.5, storms are half as long
+  # and dry spells twice as long. 1.0 is vanilla; 0 means it never rains
+  # naturally. Either effect is limited to a factor of 20. A change of season or
+  # weather event also adjusts the storm or dry spell already under way.
+  #
+  # Minecraft has one weather state per world, so this applies to the whole
+  # world. Weather set by commands or other plugins is left alone, as are worlds
+  # with the advance_weather game rule off, the Nether, and the End.
+  #
+  # Rough share of time it rains: 1.0 (vanilla) 16%, summer 4%, spring 24%,
+  # autumn 30%, winter 54%.
+  enabled: true
+
+block-effects:
+  # Master switch for snow, ice, leaves, crop frost and drying farmland.
+  # Turning it off removes the snow, ice and leaf litter SeasonCycle placed and
+  # regrows the leaves it dropped, in loaded chunks first and in others when they
+  # are next loaded. Keep the plugin installed until that is done.
+  enabled: true
+
+  # How often one bounded pass runs, and how many chunks it covers per world.
+  # Passes rotate through every loaded chunk. These only trade smoothness for
+  # server load: each chunk makes up for the time since its last turn, so
+  # seasons are equally strong however many chunks are loaded.
+  interval-ticks: 20
+  max-chunks-per-run: 10
+
+  # Every chance-per-minute below is how often something happens to one spot, on
+  # average, per minute (1200 ticks) of season time. Time slept through counts.
+
+  snow:
+    enabled: true
+    # At or below this temperature snow builds up while it storms. Above it,
+    # snow SeasonCycle placed melts; other snow is never touched.
+    temperature-at-or-below: 0.15
+    # Deepest drift, 1-8. Depth varies from place to place up to this.
+    max-layers: 4
+    # How fast a spot gains layers in a storm, or loses them in a thaw.
+    chance-per-minute: 0.4
+    # Minecraft clients show rain in temperate biomes whatever the season. When
+    # it is cold enough for snow there, hide the rain and show snowflakes.
+    show-snowfall: true
+
+  ice:
+    enabled: true
+    # Water freezes inwards from its edges at or below this temperature;
+    # SeasonCycle's own ice melts above it. Light sources keep water open.
+    temperature-at-or-below: 0.05
+    chance-per-minute: 0.4
+    # Oceans stay open by default so boats remain usable in winter.
+    freeze-oceans: true
+
+  leaf-drop:
+    # In autumn, oak, birch, dark oak and cherry canopies thin out. The leaves
+    # grow back in spring and summer. Leaves placed by players never fall.
+    enabled: true
+    chance-per-minute: 0.03
+    # Share of the canopy that may lose its top leaf each autumn.
+    max-fraction: 0.5
+    regrow-chance-per-minute: 0.07
+    # Chance that a fallen leaf leaves leaf litter on the ground until winter.
+    litter-chance: 0.3
+
+farming:
+  # Growth rate for any crop not listed under crops below. 1.0 is vanilla.
+  default-multiplier: 1.0
+
+  # Growth rate per season, from 0 (dormant) to 3 (three times vanilla). A
+  # season omitted for a crop uses default-multiplier.
+  #
+  # temperature (optional) scales that rate by how warm it is where the crop
+  # stands: full between ideal-min and ideal-max, falling to nothing at min and
+  # max. So wheat stops in a plains winter, but thrives in a desert one.
+  #
+  # Melons and pumpkins use their stem's entry. Fruit appears whole, so a rate
+  # above 1 speeds up the stem and gives the fruit that much more to harvest.
+  crops:
+    wheat:
+      spring: 1.0
+      summer: 1.3
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.15, ideal-min: 0.5, ideal-max: 1.5, max: 2.6}
+    carrots:
+      spring: 1.0
+      summer: 1.3
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.05, ideal-min: 0.35, ideal-max: 1.3, max: 2.4}
+    potatoes:
+      spring: 1.0
+      summer: 1.3
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: -0.1, ideal-min: 0.2, ideal-max: 1.1, max: 2.3}
+    beetroots:
+      spring: 1.0
+      summer: 1.3
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.0, ideal-min: 0.3, ideal-max: 1.2, max: 2.4}
+    melon_stem:
+      spring: 1.0
+      summer: 1.5
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.4, ideal-min: 0.8, ideal-max: 2.0, max: 3.0}
+    pumpkin_stem:
+      spring: 1.0
+      summer: 1.0
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.15, ideal-min: 0.5, ideal-max: 1.3, max: 2.4}
+    sugar_cane:
+      spring: 1.0
+      summer: 1.3
+      autumn: 1.0
+      winter: 1.0
+      temperature: {min: 0.2, ideal-min: 0.6, ideal-max: 2.2, max: 3.2}
+
+  # Crops under open sky, colder than their min temperature and not lit by a
+  # light level of 10 or more, lose a growth stage this often per minute, on
+  # average. They never die. 0 turns frost off.
+  frost-chance-per-minute: 0.07
+
+  # During a drought, farmland under open sky dries out even beside water.
+  drought-dries-farmland: true
+
+  # Chance of one extra item from a ripe crop listed above, per season. Melons
+  # and pumpkins count while still on their stem. Sugar cane does not count,
+  # because it could be replanted and broken again for endless extras.
+  harvest-bonus:
+    autumn: 0.5
+
+  # A crop grows at no less than the vanilla rate if the first block above it is
+  # glass, at most this many blocks up. Tinted glass does not count. 0 turns
+  # this off.
+  greenhouse-roof-height: 12
+  #
+  # Areas can be greenhouses with no glass needed: give a WorldCore region the
+  # tag, with /worldcore region tag <region> add seasoncycle:greenhouse
+
+wildlife:
+  # Breeding rate for any species not listed below. 1.0 is vanilla.
+  default-multiplier: 1.0
+
+  # Scales breeding by temperature, as for crops. Animals under a roof are
+  # exempt, so a barn helps in winter. Applies to every species listed below.
+  # Remove it to make breeding ignore temperature.
+  temperature: {min: 0.0, ideal-min: 0.25, ideal-max: 2.5, max: 4.0}
+
+  # Breeding rate per season, from 0 (none) to 3. Below 1 a pairing can fail;
+  # above 1 it can produce an extra baby. A season omitted for a species uses
+  # default-multiplier.
+  breeding:
+    cow:
+      spring: 1.3
+      summer: 1.0
+      autumn: 0.8
+      winter: 0.5
+    sheep:
+      spring: 1.5
+      summer: 1.0
+      autumn: 0.8
+      winter: 0.5
+    chicken:
+      spring: 1.3
+      summer: 1.2
+      autumn: 0.8
+      winter: 0.5
+    pig:
+      spring: 1.5
+      summer: 1.0
+      autumn: 0.8
+      winter: 0.5
+    bee:
+      spring: 1.3
+      summer: 1.2
+      autumn: 0.5
+      winter: 0.0
+
+rewards:
+  # Fishing in winter, where it is cold enough for seasonal snow.
+  winter-fishing:
+    double-catch-chance: 0.25
+    treasure-chance: 0.05
+    # Item names. A block that cannot be held, such as water, is an error.
+    treasure: [blue_ice, prismarine_crystals, nautilus_shell]
+
+weather-events:
+  # Rare spells of unusual weather, announced like a change of season. Droughts
+  # come in spring and summer, harsh winters in winter; both end with the season.
+  enabled: true
+
+  drought:
+    # Chance, checked once per in-game day a world has no active event,
+    # that a drought begins that day.
+    chance-per-day: 0.05
+    min-days: 2
+    max-days: 4
+    temperature-delta: 0.3
+    precipitation-multiplier: 0.1
+
+  harsh-winter:
+    chance-per-day: 0.08
+    min-days: 2
+    max-days: 4
+    temperature-delta: -0.3
+    precipitation-multiplier: 1.5
