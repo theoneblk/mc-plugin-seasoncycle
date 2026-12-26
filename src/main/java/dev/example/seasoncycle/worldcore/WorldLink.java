@@ -36,6 +36,7 @@ public final class WorldLink {
     private static final Key SIDEBAR = new Key(NAMESPACE, "season");
     private static final PropertyKey<String> SEASON =
             new PropertyKey<>(new Key(NAMESPACE, "season"), String.class);
+    /** The same values as {@link WorldCore#TEMPERATURE}, for plugins that read the key from before it existed. */
     private static final Key TEMPERATURE = new Key(NAMESPACE, "temperature");
     private static final Key GREENHOUSE = new Key(NAMESPACE, "greenhouse");
     private static final Key SEASON_CHANGED = new Key(NAMESPACE, "season_changed");
@@ -65,6 +66,7 @@ public final class WorldLink {
         WorldCore service = WorldCore.connect(plugin, ApiVersion.CURRENT);
         Namespace namespace = service.claim(plugin);
         try {
+            namespace.registerQuery(WorldCore.TEMPERATURE, temperatures::at);
             namespace.registerQuery(TEMPERATURE, temperatures::at);
         } catch (RuntimeException e) {
             throw new IllegalStateException("WorldCore refused SeasonCycle's temperature query ("

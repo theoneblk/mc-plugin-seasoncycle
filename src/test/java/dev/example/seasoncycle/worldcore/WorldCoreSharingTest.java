@@ -141,6 +141,7 @@ class WorldCoreSharingTest {
         connected();
         OptionalDouble temperature = core.query(TEMPERATURE, worldId, 10, 64, 10);
         assertEquals(OptionalDouble.of(state.temperatureAt(world, 10, 64, 10)), temperature);
+        assertEquals(temperature, core.query(WorldCore.TEMPERATURE, worldId, 10, 64, 10), "shared key");
     }
 
     @Test

@@ -70,7 +70,8 @@ WorldCore fails to start SeasonCycle disables itself. SeasonCycle shares:
 - **History event** `seasoncycle:season_changed` on the world, each time its
   season changes by a day advancing or by `/seasoncycle setseason`. The detail
   is the season it left and the one it entered, such as `winter -> spring`.
-- **Location query** `seasoncycle:temperature`: the temperature at a block,
+- **Location query** `worldcore:temperature`, and the same values under the older
+  `seasoncycle:temperature`: the temperature at a block,
   including the season and any weather event. It is empty for untracked worlds,
   unloaded chunks and unknown worlds, where SeasonCycle does not answer.
 - **Action bar** messages from bone meal and breeding, shown with the `normal`
@@ -134,7 +135,7 @@ make clean       # remove all build output
 `make build-all JOBS=2`. The supported Paper targets and their Java releases are
 listed in the `PAPER_TARGETS` variable in the `Makefile`.
 
-The build downloads `worldcore-api` and `worldcore-testing` 1.0.0 for each Paper
+The build downloads `worldcore-api` and `worldcore-testing` 1.1.0 for each Paper
 version from the Forgejo package registry set in `gradle.properties`. Reading it
 needs no token.
 
